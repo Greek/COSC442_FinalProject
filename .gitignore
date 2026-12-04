@@ -1,0 +1,20 @@
+# Build output
+target/
+
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Class specific
+*.docx
