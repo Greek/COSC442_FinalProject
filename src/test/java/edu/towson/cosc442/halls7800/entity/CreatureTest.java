@@ -146,6 +146,19 @@ class CreatureTest {
         assertEquals(3, creature.hp());
     }
 
+    @Test
+    void oneIsTheMinimumValidMaximumHpAndActionCost() {
+        TestCreature creature = newCreature(1);
+
+        creature.takeDamage(1);
+        creature.setMaxHp(1);
+        creature.setTestActionCost(1);
+
+        assertEquals(1, creature.maxHp());
+        assertEquals(0, creature.hp());
+        assertEquals(1, creature.baseActionCost());
+    }
+
     @Property
     void damageNeverLowersHpBelowZero(
             @ForAll @IntRange(min = 1, max = 100) int maxHp,
@@ -310,5 +323,7 @@ class CreatureTest {
         assertEquals("is", monster.verb("are"));
         assertEquals("has", monster.verb("have"));
         assertEquals("hits quickly", monster.verb("hit quickly"));
+        assertEquals("bs y", monster.verb("b y"));
+        assertEquals(" hits", monster.verb(" hit"));
     }
 }
