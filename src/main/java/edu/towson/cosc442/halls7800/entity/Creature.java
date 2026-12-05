@@ -184,6 +184,8 @@ public abstract class Creature extends Actor {
      * @return {@code true} if this creature takes no damage of that type
      */
     public boolean isImmuneTo(DamageType type) {
+        if (type == DamageType.POISON && this.effects.has(EffectType.SHIELDED))
+            return true;
         return false;
     }
 
