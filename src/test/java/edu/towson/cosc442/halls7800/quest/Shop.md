@@ -4,6 +4,8 @@ Scope: `Shop.buy`.
 
 | Input or state | Boundary partitions | Expected behavior |
 | --- | --- | --- |
+| Item value and stack size | Zero-value item; single item; multi-item stack | Buy price uses the whole stack, applies the configured percentage, and never falls below 1 gold; sell price uses the whole stack and returns 0 for quest items |
+| Exposed stock | Read attempt; attempted caller mutation | Stock remains readable in display order, but callers cannot alter the shop's inventory |
 | Stock index | Negative; first valid index; last valid index; equal to stock size | Invalid indexes leave purchase state unchanged; valid indexes select an item |
 | Gold | One less than price; exact price; more than price | Insufficient funds reject without changes; sufficient funds pay exactly the item price |
 | Inventory | Free slot; full with no compatible stack; full with a compatible stack | Purchases fit in a free slot or merge into the matching stack; a full incompatible pack rejects |

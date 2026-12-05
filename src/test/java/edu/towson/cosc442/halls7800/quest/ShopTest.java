@@ -3,9 +3,11 @@ package edu.towson.cosc442.halls7800.quest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.entity.Player;
+import edu.towson.cosc442.halls7800.item.Armor;
 import edu.towson.cosc442.halls7800.item.Food;
 import edu.towson.cosc442.halls7800.item.Identification;
 import edu.towson.cosc442.halls7800.item.Inventory;
@@ -15,6 +17,7 @@ import edu.towson.cosc442.halls7800.item.Potion;
 import edu.towson.cosc442.halls7800.item.QuestItem;
 import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.item.Weapon;
+import edu.towson.cosc442.halls7800.util.Rng;
 import edu.towson.cosc442.halls7800.util.SplitMixRng;
 import edu.towson.cosc442.halls7800.world.Position;
 import org.junit.jupiter.api.Test;
@@ -71,6 +74,59 @@ class ShopTest {
         for (int i = 0; i < count; i++) {
             assertTrue(player.inventory().add(new Weapon(Weapon.Kind.DAGGER, 0, true)));
         }
+    }
+
+    @Test
+    void pricesUseWholeStackAndApplyMinimumPurchasePrice() {
+        Potion singlePotion = new Potion(Potion.Kind.HEALING, 1);
+        Potion potionStack = new Potion(Potion.Kind.HEALING, 3);
+        QuestItem questItem = new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 2);
+
+        assertEquals(45, Shop.buyPrice(singlePotion));
+        assertEquals(135, Shop.buyPrice(potionStack));
+        assertEquals(1, Shop.buyPrice(questItem));
+        assertEquals(15, Shop.sellPrice(singlePotion));
+        assertEquals(45, Shop.sellPrice(potionStack));
+        assertEquals(0, Shop.sellPrice(questItem));
+    }
+
+    @Test
+    void stockIsReadOnlyToCallers() {
+        Shop shop = newShop();
+        Item firstItem = shop.stock().get(0);
+        int stockSize = shop.stock().size();
+
+        assertThrows(UnsupportedOperationException.class, () -> shop.stock().remove(0));
+        assertEquals(stockSize, shop.stock().size());
+        assertSame(firstItem, shop.stock().get(0));
+    }
+
+    @Test
+    void constructorRemovesCursesAndRevealsGeneratedEquipment() {
+        Weapon weapon = new Weapon(Weapon.Kind.DAGGER, -2, false);
+        Armor armor = new Armor(Armor.Kind.LEATHER, -1, false);
+        ItemGenerator generator = new ItemGenerator() {
+            @Override
+            public Weapon randomWeapon(int depth, Rng rng) {
+                return weapon;
+            }
+
+            @Override
+            public Armor randomArmor(int depth, Rng rng) {
+                return armor;
+            }
+        };
+
+        Shop shop = new Shop(generator, new SplitMixRng(1L));
+
+        assertSame(weapon, shop.stock().get(9));
+        assertEquals(0, weapon.upgrade());
+        assertFalse(weapon.isCursed());
+        assertTrue(weapon.isKnown());
+        assertSame(armor, shop.stock().get(10));
+        assertEquals(0, armor.upgrade());
+        assertFalse(armor.isCursed());
+        assertTrue(armor.isKnown());
     }
 
     @Test
