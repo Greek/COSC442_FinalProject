@@ -43,6 +43,8 @@ public final class CommandCodec {
                 case "U" -> new UseItemCommand(Integer.parseInt(arg));
                 case "T" -> new ThrowCommand(Integer.parseInt(arg));
                 case "BUY", "SELL", "PERK", "SHOP" -> null;
+                case "DEBUG_SPAWN_OOZE" -> new SpawnMemoryLeakOozeCommand();
+                case "DEBUG_SHIELD" -> new GrantShieldCommand();
                 default -> throw new IllegalArgumentException("Unknown token '" + token + "'");
             };
         } catch (NullPointerException | IllegalArgumentException e) {

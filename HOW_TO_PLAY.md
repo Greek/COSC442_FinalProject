@@ -34,6 +34,8 @@ New to the game? Choose **Orientation** on the title screen for a short guided t
 | Examine | L, then move the cursor; L or Esc to stop |
 | Quest journal | J |
 | Music / sound effects on or off | M / N (F2 / F3 on the title screen) |
+| Debug: spawn a memory-leak ooze | F4 |
+| Debug: get a potion of shielding | F5 |
 | Help and symbol legend | ? or F1 |
 | Save and return to the title | Esc |
 

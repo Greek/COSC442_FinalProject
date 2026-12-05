@@ -1,8 +1,11 @@
 package edu.towson.cosc442.halls7800.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.entity.Player;
@@ -25,5 +28,35 @@ class CombatResolverTest {
         assertTrue(result.hit());
         assertEquals(3, result.damage());
         assertEquals(MonsterType.OFF_BY_ONE_GOBLIN.maxHp() - 3, goblin.hp());
+    }
+
+    @Test
+    void fullyAbsorbedPoisonAttackDoesNotInflictPoison() {
+        Monster centipede = new Monster(MonsterType.LINKED_LIST_CENTIPEDE, new Position(2, 1), false);
+        player.effects().apply(EffectType.SHIELDED, 8, 3);
+        ScriptedRng rng = new ScriptedRng(0, 50, 1, 0);
+
+        AttackResult result = CombatResolver.resolve(centipede, player, centipede.meleeAttack(), rng);
+
+        assertEquals(0, result.damage());
+        assertEquals(3, result.absorbed());
+        assertNull(result.inflicted());
+        assertFalse(player.effects().has(EffectType.POISONED));
+        assertEquals(Player.STARTING_HP, player.hp());
+    }
+
+    @Test
+    void poisonAttackInflictsPoisonWhenDamageGetsThroughShield() {
+        Monster centipede = new Monster(MonsterType.LINKED_LIST_CENTIPEDE, new Position(2, 1), false);
+        player.effects().apply(EffectType.SHIELDED, 8, 2);
+        ScriptedRng rng = new ScriptedRng(0, 50, 1, 0);
+
+        AttackResult result = CombatResolver.resolve(centipede, player, centipede.meleeAttack(), rng);
+
+        assertEquals(1, result.damage());
+        assertEquals(2, result.absorbed());
+        assertEquals(EffectType.POISONED, result.inflicted());
+        assertTrue(player.effects().has(EffectType.POISONED));
+        assertEquals(Player.STARTING_HP - 1, player.hp());
     }
 }

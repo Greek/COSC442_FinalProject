@@ -2,9 +2,11 @@ package edu.towson.cosc442.halls7800.ui;
 
 import edu.towson.cosc442.halls7800.engine.CloseDoorCommand;
 import edu.towson.cosc442.halls7800.engine.Command;
+import edu.towson.cosc442.halls7800.engine.GrantShieldCommand;
 import edu.towson.cosc442.halls7800.engine.MoveCommand;
 import edu.towson.cosc442.halls7800.engine.PickUpCommand;
 import edu.towson.cosc442.halls7800.engine.SearchCommand;
+import edu.towson.cosc442.halls7800.engine.SpawnMemoryLeakOozeCommand;
 import edu.towson.cosc442.halls7800.engine.StairsCommand;
 import edu.towson.cosc442.halls7800.engine.WaitCommand;
 import edu.towson.cosc442.halls7800.world.Direction;
@@ -36,6 +38,7 @@ final class InputMapper {
             "",
             "In the shop     letter = buy,  Tab = switch to selling,  Esc = leave",
             "Choosing a perk 1, 2 or 3",
+            "Debug           F4 spawn memory-leak ooze   F5 get shielding potion",
             "",
             "Help            ? or F1  (Tab switches between Controls and Symbols)",
             "Close / cancel  Esc              Save and quit to title   Esc");
@@ -75,6 +78,8 @@ final class InputMapper {
             case F -> new SearchCommand();
             case PAGE_DOWN -> StairsCommand.descend();
             case PAGE_UP -> StairsCommand.ascend();
+            case F4 -> new SpawnMemoryLeakOozeCommand();
+            case F5 -> new GrantShieldCommand();
             default -> null;
         };
     }
