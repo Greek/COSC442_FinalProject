@@ -6,11 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.entity.Player;
+import edu.towson.cosc442.halls7800.item.Food;
 import edu.towson.cosc442.halls7800.item.Identification;
 import edu.towson.cosc442.halls7800.item.Inventory;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.item.ItemGenerator;
 import edu.towson.cosc442.halls7800.item.Potion;
+import edu.towson.cosc442.halls7800.item.QuestItem;
+import edu.towson.cosc442.halls7800.item.Scroll;
 import edu.towson.cosc442.halls7800.item.Weapon;
 import edu.towson.cosc442.halls7800.util.SplitMixRng;
 import edu.towson.cosc442.halls7800.world.Position;
@@ -216,5 +219,112 @@ class ShopTest {
         assertFalse(shop.stock().contains(stockItem));
         assertTrue(player.inventory().contains(stockItem));
         assertTrue(identification.isIdentified(stockItem));
+    }
+
+    @Test
+    void sellingItemNotInPackLeavesPlayerAndShopUnchanged() {
+        Shop shop = newShop();
+        Player player = newPlayer();
+        player.addGold(7);
+        Potion item = new Potion(Potion.Kind.HEALING, 1);
+        int stockSize = shop.stock().size();
+
+        String message = shop.sell(item, player, newIdentification());
+
+        assertEquals("\"You don't seem to have that.\"", message);
+        assertEquals(7, player.gold());
+        assertFalse(player.inventory().contains(item));
+        assertEquals(0, player.inventory().size());
+        assertEquals(stockSize, shop.stock().size());
+    }
+
+    @Test
+    void sellingEquippedWeaponLeavesPlayerAndShopUnchanged() {
+        Shop shop = newShop();
+        Player player = newPlayer();
+        Weapon weapon = new Weapon(Weapon.Kind.DAGGER, 0, true);
+        assertTrue(player.inventory().add(weapon));
+        player.setWeapon(weapon);
+        player.addGold(7);
+        int stockSize = shop.stock().size();
+
+        String message = shop.sell(weapon, player, newIdentification());
+
+        assertEquals("\"Take it off first, friend.\"", message);
+        assertEquals(7, player.gold());
+        assertTrue(player.inventory().contains(weapon));
+        assertTrue(player.isEquipped(weapon));
+        assertEquals(stockSize, shop.stock().size());
+    }
+
+    @Test
+    void sellingUnpricedQuestItemLeavesPlayerAndShopUnchanged() {
+        Shop shop = newShop();
+        Player player = newPlayer();
+        QuestItem item = new QuestItem(QuestItem.Kind.REQUIREMENTS_PAGE, 2);
+        assertTrue(player.inventory().add(item));
+        player.addGold(7);
+        int stockSize = shop.stock().size();
+
+        String message = shop.sell(item, player, newIdentification());
+
+        assertEquals("\"I couldn't put a price on that.\"", message);
+        assertEquals(7, player.gold());
+        assertTrue(player.inventory().contains(item));
+        assertEquals(stockSize, shop.stock().size());
+    }
+
+    @Test
+    void sellingStackCreditsItsFullValueAndTransfersItToStock() {
+        Shop shop = newShop();
+        Player player = newPlayer();
+        Potion item = new Potion(Potion.Kind.HEALING, 3);
+        assertTrue(player.inventory().add(item));
+        player.addGold(7);
+        Identification identification = newIdentification();
+        identification.learn(Potion.Kind.HEALING);
+        int stockSize = shop.stock().size();
+
+        String message = shop.sell(item, player, identification);
+
+        assertEquals("You sell 3 potions of healing for 45 gold.", message);
+        assertEquals(52, player.gold());
+        assertFalse(player.inventory().contains(item));
+        assertEquals(0, player.inventory().size());
+        assertEquals(stockSize + 1, shop.stock().size());
+        assertSame(item, shop.stock().get(stockSize));
+    }
+
+    @Test
+    void labelUsesTruePotionNameWithoutIdentifyingIt() {
+        Potion potion = new Potion(Potion.Kind.HEALING, 1);
+        Identification identification = newIdentification();
+
+        assertFalse(identification.isKnown(Potion.Kind.HEALING));
+        assertEquals("potion of healing", Shop.label(potion));
+        assertFalse(identification.isKnown(Potion.Kind.HEALING));
+    }
+
+    @Test
+    void labelUsesTrueScrollName() {
+        Scroll scroll = new Scroll(Scroll.Kind.REFACTORING, 1);
+
+        assertEquals("scroll of refactoring", Shop.label(scroll));
+    }
+
+    @Test
+    void labelRevealsAndDescribesEquippableItems() {
+        Weapon weapon = new Weapon(Weapon.Kind.DAGGER, 1, false);
+
+        assertFalse(weapon.isKnown());
+        assertEquals("a +1 dagger", Shop.label(weapon));
+        assertTrue(weapon.isKnown());
+    }
+
+    @Test
+    void labelUsesRegularDescriptionForOtherItems() {
+        Food food = new Food(Food.Kind.TRAIL_RATION, 1);
+
+        assertEquals("a trail ration", Shop.label(food));
     }
 }

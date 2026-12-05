@@ -11,3 +11,26 @@ Scope: `Shop.buy`.
 | Purchase effects | Rejected versus successful purchase | Rejection preserves gold, stock, inventory, and identification; success deducts gold, removes the selected stock item, adds or merges it, and identifies it |
 
 Tests should cover both sides of the capacity boundary, including the full-pack stack-merge case, so a full inventory is not incorrectly treated as unable to accept any item. Simulated collaborator failures should verify that the commit rechecks do not leave partial purchase effects.
+
+## Shop.sell
+
+| Input or state | Boundary partitions | Expected behavior |
+| --- | --- | --- |
+| Inventory membership | Item absent; item present | An absent item is rejected without changing gold, inventory, or stock |
+| Equipment state | Equipped; not equipped | An equipped item is rejected unchanged; an unequipped item may be sold |
+| Sell price | Zero; positive | An item with no sale value is rejected unchanged; a positive-value item is paid for |
+| Stack quantity | One; multiple items | The sale credits the value of the whole stack, removes it from inventory, and adds that stack to shop stock |
+| Sale effects | Rejected versus successful sale | Rejection preserves player and shop state; success adds gold and transfers the item to stock |
+
+Tests should assert the response and all relevant state after each rejected sale, then verify the exact payment and whole-stack transfer for a successful sale.
+
+## Shop.label
+
+| Item category | Expected behavior |
+| --- | --- |
+| Potion | Return the true kind name, independent of player identification |
+| Scroll | Return the true kind name, independent of player identification |
+| Equippable item | Reveal its upgrade state and return its description |
+| Other item | Return its regular description |
+
+Test each category branch and assert the reveal side effect for equipment.

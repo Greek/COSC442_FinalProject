@@ -29,5 +29,6 @@ Use state-transition testing when behavior depends on an object's current state 
 Features that utilize some kind of changeable property should utilize the following guidelines:
 
 - Perform boundary-value analysis **BEFORE creating tests** with valid and invalid partitions, and document these in a Markdown file named after the class you want to test.
+  - Explicitly state integers used for boundaries where applicable, like constants. If the boundary is dynamic, this is not required.
 - Create property-style tests for these classes using jqwik.
   - Feel free to add parametrized tests too if you cannot apply jqwik.
