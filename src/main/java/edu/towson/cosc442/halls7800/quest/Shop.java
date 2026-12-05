@@ -96,15 +96,25 @@ public class Shop {
         }
         Item item = stock.get(index);
         int price = buyPrice(item);
+        String insufficientFundsMessage =
+                "\"That's " + price + " gold. Come back when the purse is heavier.\"";
+        String fullPackMessage = "\"Your pack's full. Even I can't fit more in there.\"";
         if (player.gold() < price) {
-            return "\"That's " + price + " gold. Come back when the purse is heavier.\"";
+            return insufficientFundsMessage;
         }
-        player.spendGold(price);
+        if (!player.inventory().canAdd(item)) {
+            return fullPackMessage;
+        }
+        if (!player.spendGold(price)) {
+            return insufficientFundsMessage;
+        }
+        // Keep the purchase atomic if insertion fails after the capacity precheck.
+        if (!player.inventory().add(item)) {
+            player.addGold(price);
+            return fullPackMessage;
+        }
         stock.remove(index);
         id.identify(item);
-        if (!player.inventory().add(item)) {
-            return "\"Your pack's full. Even I can't fit more in there.\"";
-        }
         return "You buy " + item.describe(id) + " for " + price + " gold.";
     }
 
