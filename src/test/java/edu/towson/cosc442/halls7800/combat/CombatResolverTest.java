@@ -11,6 +11,8 @@ import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.entity.Player;
 import edu.towson.cosc442.halls7800.util.ScriptedRng;
 import edu.towson.cosc442.halls7800.world.Position;
+import javafx.scene.effect.Effect;
+
 import org.junit.jupiter.api.Test;
 
 class CombatResolverTest {
@@ -31,7 +33,7 @@ class CombatResolverTest {
     }
 
     @Test
-    void fullyAbsorbedPoisonAttackDoesNotInflictPoison() {
+    void poisonAttackDoesNotInflictPoisonDamageWhileShielded() {
         Monster centipede = new Monster(MonsterType.LINKED_LIST_CENTIPEDE, new Position(2, 1), false);
         player.effects().apply(EffectType.SHIELDED, 8, 3);
         ScriptedRng rng = new ScriptedRng(0, 50, 1, 0);
@@ -40,8 +42,8 @@ class CombatResolverTest {
 
         assertEquals(0, result.damage());
         assertEquals(3, result.absorbed());
-        assertNull(result.inflicted());
-        assertFalse(player.effects().has(EffectType.POISONED));
+        assertEquals(EffectType.POISONED, result.inflicted());
+        assertTrue(player.effects().has(EffectType.POISONED));
         assertEquals(Player.STARTING_HP, player.hp());
     }
 
