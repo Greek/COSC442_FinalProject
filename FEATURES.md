@@ -1,12 +1,11 @@
 # Feature requests
 
-Two feature requests from the product owner are waiting to be built. They are alternatives:
-choose **one** of them and implement it. Each request is followed by the acceptance criteria the
-finished feature must meet.
+These requests are alternatives. Option A is implemented; Option B remains a feature request.
+Each request is followed by the acceptance criteria the finished feature must meet.
 
 ---
 
-## Option A: Throwable Potions
+## Option A: Throwable Potions (implemented)
 
 Players keep asking why they can drink a potion of poison but can't throw it at the thing trying
 to eat them. Please let players throw potions at monsters. A harmful potion should affect the
