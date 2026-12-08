@@ -69,6 +69,7 @@ public final class Conversations {
             case NOTICE_BOARD -> NOTICES[session.turn() % NOTICES.length];
             case SIGN -> npc.text();
             case ZOMBIE_KID -> "Zombie Kid: \"I like turtles.\"";
+            case ANALYTIC -> "Analytic Kolesnikov: \"Every pattern leaves evidence. I reveal it all, as long as you switch to a math major ;)\"";
         };
     }
 

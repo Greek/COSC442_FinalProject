@@ -35,6 +35,7 @@ public final class ResidentPlacer {
         contents.addNpc(new Npc(Npc.Role.NOTICE_BOARD, new Position(38, 12)));
         contents.addNpc(new Npc(Npc.Role.LOCKSMITH, new Position(39, 10)));
         contents.addNpc(new Npc(Npc.Role.ZOMBIE_KID, new Position(2, 14)));
+        contents.addNpc(new Npc(Npc.Role.ANALYTIC, new Position(3, 14)));
     }
 
     /**

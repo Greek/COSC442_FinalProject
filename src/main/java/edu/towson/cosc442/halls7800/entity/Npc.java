@@ -38,7 +38,9 @@ public class Npc extends Creature {
         /** A tutorial signpost with fixed text. */
         SIGN("signpost", '=', "#e8d8a0", false),
         /** An easter egg. He likes turtles. */
-        ZOMBIE_KID("Zombie Kid", '@', "#8fd36a", true);
+        ZOMBIE_KID("Zombie Kid", '@', "#8fd36a", true),
+        /** Studies the game's data and patterns. */
+        ANALYTIC("Analytic Kolesnikov", '@', "#80bfff", true);
 
         private final String displayName;
         private final char glyph;

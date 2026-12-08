@@ -129,6 +129,7 @@ public final class Examiner {
             case NOTICE_BOARD -> "A notice board covered in flyers. Walk into it to read one.";
             case SIGN -> "A signpost. Walk into it to read it.";
             case ZOMBIE_KID -> "A kid in very convincing zombie makeup. He seems friendly.";
+            case ANALYTIC -> "Analytic Kolesnikov, who studies patterns throughout the Halls. Walk into them to talk.";
         };
     }
 
